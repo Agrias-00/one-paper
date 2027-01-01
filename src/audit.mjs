@@ -27,11 +27,12 @@ export const MODEL_LABELS = {
 };
 
 export function labelModel(raw) {
-  const key = String(raw || '').toLowerCase();
+  const key = String(raw || '').trim().toLowerCase();
+  if (!key || key === 'unknown' || key === 'null' || key === 'undefined') return 'AI';
   for (const [k, v] of Object.entries(MODEL_LABELS)) {
     if (key.includes(k)) return v;
   }
-  return String(raw || 'AI');
+  return String(raw).trim();
 }
 
 export function cleanPlainText(raw) {

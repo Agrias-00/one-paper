@@ -79,7 +79,7 @@ npm run build:prod
 # 3) API 키 유출 스캔
 node scripts/check-keys.mjs
 
-# 4) 단위 테스트 (11건)
+# 4) 단위 테스트 (12건)
 node --test tests/app.test.mjs
 
 # 5) 6개 뷰포트(320~1440px) 및 상태 배너 실브라우저 검증

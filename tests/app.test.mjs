@@ -12,7 +12,7 @@ import {
   detectTertiaryHospitalsInText,
   detectDroppedHospitalsInText,
 } from '../src/registry.mjs';
-import { buildAudit, cleanPlainText, excerptAround } from '../src/audit.mjs';
+import { buildAudit, cleanPlainText, excerptAround, labelModel } from '../src/audit.mjs';
 import { computeCopayBreakdown, evaluateDeskCheckin, analyzePastedAiAnswer } from '../src/kiosk.mjs';
 import { buildPrepIcs } from '../src/card.mjs';
 import { describeState } from '../src/state.mjs';
@@ -80,6 +80,14 @@ test('cleanPlainText strips raw markdown and excerptAround respects word boundar
   assert.ok(excerptAround(raw, '서울대학교병원', 40).length <= 44);
 });
 
+test('labelModel never exposes unknown/null placeholders', () => {
+  assert.equal(labelModel('unknown'), 'AI');
+  assert.equal(labelModel('UNKNOWN'), 'AI');
+  assert.equal(labelModel(''), 'AI');
+  assert.equal(labelModel(null), 'AI');
+  assert.equal(labelModel('google_ai_overview'), '구글 AI 개요');
+});
+
 test('buildPrepIcs produces valid RFC 5545 calendar reminder for previous day', () => {
   const ics = buildPrepIcs({
     visitDate: '2027-01-15',
@@ -117,6 +125,13 @@ test('audit invariants on real GenRank snapshot (zero hardcoded counts, zero ban
   assert.ok(audit.totals.totalResponses >= 100, `expected >=100 responses, got ${audit.totals.totalResponses}`);
   assert.ok(audit.totals.regionalPairCount >= 5, `expected >=5 regional pairs, got ${audit.totals.regionalPairCount}`);
   assert.ok(audit.totals.omittedReferral <= audit.totals.tertiaryResponses);
+  // Every quote label must avoid raw "unknown" placeholders
+  for (const q of audit.questions) {
+    if (q.sampleQuote?.model) assert.notEqual(q.sampleQuote.model.toLowerCase(), 'unknown');
+  }
+  for (const h of audit.hospitals) {
+    if (h.sampleQuote?.model) assert.notEqual(h.sampleQuote.model.toLowerCase(), 'unknown');
+  }
   // Every regional bypass clinic list must exclude 6th-term tertiary hospitals
   for (const rp of audit.regionalBypass) {
     for (const cl of rp.localClinics) {
