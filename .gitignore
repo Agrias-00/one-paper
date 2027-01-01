@@ -1,0 +1,9 @@
+dist/
+data/etag-cache.json
+*.env
+.env
+.env.local
+.DS_Store
+*.mp4
+*.webm
+node_modules/

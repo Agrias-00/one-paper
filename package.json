@@ -1,0 +1,17 @@
+{
+  "name": "one-paper",
+  "version": "1.0.0",
+  "description": "종이 한 장 — AI가 보낸 대학병원, 요양급여의뢰서 없이 접수대에 서면 (GenRank.com API v2)",
+  "type": "module",
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "build": "node scripts/build.mjs",
+    "build:prod": "node scripts/build.mjs --prod",
+    "check:keys": "node scripts/check-keys.mjs",
+    "test": "node --test tests/app.test.mjs",
+    "phone-check": "node scripts/phone-check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
